@@ -5,7 +5,7 @@ export async function createOrganization(input: CreateOrgInput, userId: string):
   const sb = createClient();
   const { data: org, error } = await sb.from('organizations').insert({ name: input.name, country: input.country??null, home_currency: input.home_currency??'USD', owner_id: userId }).select().single();
   if (error) throw error;
-  const { error: me } = await sb.from('organization_members').insert({ org_id: org.id, user_id: userId, role: 'owner' });
+  const { error: me } = await sb.from('organization_members').insert({ org_id: org.id, user_id: userId, role: 'owner' } as any);
   if (me) throw me;
   return org as Organization;
 }
@@ -22,7 +22,7 @@ export async function getOrganization(orgId: string): Promise<Organization|null>
 }
 export async function updateOrganization(orgId: string, updates: Partial<Pick<Organization,'name'|'country'|'home_currency'>>): Promise<Organization> {
   const sb = createClient();
-  const { data, error } = await sb.from('organizations').update(updates).eq('id', orgId).select().single();
+  const { data, error } = await sb.from('organizations').update(updates as any).eq('id', orgId).select().single();
   if (error) throw error; return data as Organization;
 }
 export async function createWorkspace(orgId: string, input: CreateWorkspaceInput): Promise<Workspace> {

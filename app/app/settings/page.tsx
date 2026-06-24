@@ -2,8 +2,8 @@
 import { useEffect, useState, useCallback } from 'react';
 import { useApp } from '@/lib/context/app-context';
 import { Topbar } from '@/components/app/Topbar';
-import { Card } from '@/components/ui/Card';
-import { Button } from '@/components/ui/Button';
+import { Card } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
 import { Input, Select } from '@/components/ui/Input';
 import { Tabs } from '@/components/ui/Tabs';
 import { PageLoader } from '@/components/ui/Spinner';
@@ -67,6 +67,7 @@ export default function SettingsPage() {
         <Tabs
           tabs={[
             { id: 'org',          label: 'Organization',   icon: <Building2 size={14} /> },
+            { id: 'wallet',       label: 'Wallet & Keys',  icon: <Lock size={14} /> },
             { id: 'integrations', label: 'Integrations',   icon: <Plug size={14} /> },
             { id: 'workspaces',   label: 'Workspaces',     icon: <Layers size={14} /> },
           ]}
@@ -238,6 +239,44 @@ export default function SettingsPage() {
                 </div>
               </div>
             ))}
+          </div>
+        )}
+        {/* ---- Wallet & Security tab ---- */}
+        {tab === 'wallet' && (
+          <div className="max-w-xl space-y-5">
+            <Card padding="md">
+              <h3 className="text-base font-semibold text-white mb-1">Wallet & Security</h3>
+              <p className="text-sm text-white/40 mb-6">Manage your intrinsic Stellar wallet credentials.</p>
+              
+              <div className="space-y-4">
+                <div>
+                  <label className="block text-xs font-semibold text-white/50 uppercase tracking-wider mb-1.5">Public Address</label>
+                  <div className="flex items-center gap-2">
+                    <input 
+                      readOnly
+                      value={typeof window !== 'undefined' ? localStorage.getItem('connected_wallet_address') || 'Not found' : ''}
+                      className="w-full bg-navy-800/60 border border-white/10 rounded-xl px-3 py-2 text-sm text-white/70 font-mono focus:outline-none"
+                    />
+                  </div>
+                  <p className="text-xs text-white/30 mt-1.5">Your public address is used to receive payments.</p>
+                </div>
+
+                <div className="pt-4 border-t border-white/8">
+                  <label className="block text-xs font-semibold text-white/50 uppercase tracking-wider mb-1.5">Recovery Key (Secret)</label>
+                  <div className="flex items-center gap-2">
+                    <input 
+                      type="password"
+                      readOnly
+                      value={typeof window !== 'undefined' ? localStorage.getItem('wallet_secret') || 'Not found' : ''}
+                      className="w-full bg-navy-800/60 border border-red-500/20 rounded-xl px-3 py-2 text-sm text-red-400 font-mono focus:outline-none"
+                      onFocus={(e) => { e.target.type = 'text'; }}
+                      onBlur={(e) => { e.target.type = 'password'; }}
+                    />
+                  </div>
+                  <p className="text-xs text-red-400/60 mt-1.5">Never share your recovery key. Click to reveal. Anyone with this key can access your funds.</p>
+                </div>
+              </div>
+            </Card>
           </div>
         )}
       </main>

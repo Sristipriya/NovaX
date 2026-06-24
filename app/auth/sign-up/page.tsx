@@ -4,8 +4,9 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import { Input } from '@/components/ui/Input';
-import { Button } from '@/components/ui/Button';
+import { Button } from '@/components/ui/button';
 import { Eye, EyeOff, Mail, Lock, User } from 'lucide-react';
+
 
 export default function SignUpPage() {
   const router = useRouter();
@@ -29,6 +30,22 @@ export default function SignUpPage() {
       options: { data: { full_name: fullName } },
     });
     if (err) { setError(err.message); setLoading(false); return; }
+    
+    // Create and fund testnet account via Friendbot
+    try {
+      const { Keypair } = await import('@stellar/stellar-sdk');
+      const pair = Keypair.random();
+      const publicKey = pair.publicKey();
+      const secret = pair.secret();
+      localStorage.setItem('connected_wallet_address', publicKey);
+      localStorage.setItem('wallet_secret', secret);
+      
+      // Fund via friendbot for 10,000 XLM
+      await fetch(`https://friendbot.stellar.org/?addr=${encodeURIComponent(publicKey)}`);
+    } catch (e) {
+      console.warn('Failed to fund via friendbot', e);
+    }
+
     // Auto sign-in after signup
     const { error: signInErr } = await sb.auth.signInWithPassword({ email, password });
     if (signInErr) { setSuccess(true); setLoading(false); return; }

@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useApp } from '@/lib/context/app-context';
 import { createOrganization, createWorkspace } from '@/lib/services/org-service';
-import { Button } from '@/components/ui/Button';
+import { Button } from '@/components/ui/button';
 import { Input, Select } from '@/components/ui/Input';
 import { Check, Building2, Layers, Settings2, Briefcase, Lock } from 'lucide-react';
 import { cn } from '@/lib/utils/cn';
@@ -37,6 +37,8 @@ export default function OnboardingPage() {
   // Step 3
   const [preferredAsset, setPreferredAsset] = useState('USDC');
 
+  const [showWelcome, setShowWelcome] = useState(false);
+
   const handleFinish = async () => {
     if (!user) return;
     setLoading(true);
@@ -50,13 +52,43 @@ export default function OnboardingPage() {
       });
       setCurrentWorkspace(ws);
       await refreshOrgs();
-      router.push('/app');
-    } catch (e: unknown) {
-      setError(e instanceof Error ? e.message : 'Something went wrong');
+      setShowWelcome(true);
+    } catch (e: any) {
+      console.error('Onboarding Error:', e);
+      setError(e?.message || 'Something went wrong');
     } finally {
       setLoading(false);
     }
   };
+
+  if (showWelcome) {
+    return (
+      <div className="min-h-screen bg-navy-950 flex items-center justify-center p-4 relative overflow-hidden">
+        <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-cyan-500/6 rounded-full blur-3xl pointer-events-none" />
+        <div className="relative w-full max-w-lg text-center">
+          <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-cyan-400 to-violet-500 flex items-center justify-center mx-auto mb-6 shadow-glow-cyan">
+            <span className="text-navy-950 font-black text-2xl">N</span>
+          </div>
+          <h1 className="text-3xl font-bold text-white mb-4">Welcome to NovaX!</h1>
+          <div className="rounded-2xl border border-white/10 bg-navy-800/60 p-6 text-left mb-8">
+            <p className="text-sm text-white/80 leading-relaxed mb-4">
+              Your workspace is ready! To get you started instantly, we have automatically generated a secure Stellar wallet for you and saved the keys to this device.
+            </p>
+            <div className="bg-cyan-500/10 border border-cyan-500/20 rounded-xl p-4 mb-4">
+              <h3 className="text-xs font-bold text-cyan-400 uppercase tracking-wide mb-1">Why did we fund your wallet with Testnet XLM?</h3>
+              <p className="text-xs text-cyan-300/80 leading-relaxed">
+                On the Stellar network, a wallet address does not actually exist on the blockchain until it receives a minimum reserve balance of XLM. By funding it automatically via Friendbot, your wallet is instantly activated and ready to send transactions or interact with Soroban smart contracts!
+              </p>
+            </div>
+            <p className="text-xs text-white/40">
+              * You can view your wallet address and backup your recovery key anytime in your <strong>Settings &rarr; Wallet & Keys</strong> tab.
+            </p>
+          </div>
+          <Button size="lg" className="w-full" onClick={() => router.push('/app')}>Go to Dashboard</Button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-navy-950 flex items-center justify-center p-4 relative overflow-hidden">

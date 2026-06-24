@@ -2,8 +2,8 @@
 import { useEffect, useState, useCallback } from 'react';
 import { useApp } from '@/lib/context/app-context';
 import { Topbar } from '@/components/app/Topbar';
-import { Card } from '@/components/ui/Card';
-import { Button } from '@/components/ui/Button';
+import { Card } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/Input';
 import { Modal } from '@/components/ui/Modal';
 import { EmptyState } from '@/components/ui/EmptyState';

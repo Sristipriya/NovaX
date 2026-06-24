@@ -175,7 +175,7 @@ create policy "profiles: insert own" on public.profiles for insert with check (i
 create policy "profiles: update own" on public.profiles for update using (id = auth.uid());
 
 -- organizations
-create policy "orgs: member select" on public.organizations for select using (public.is_org_member(id));
+create policy "orgs: member select" on public.organizations for select using (public.is_org_member(id) or owner_id = auth.uid());
 create policy "orgs: owner insert" on public.organizations for insert with check (owner_id = auth.uid());
 create policy "orgs: owner update" on public.organizations for update using (owner_id = auth.uid());
 create policy "orgs: owner delete" on public.organizations for delete using (owner_id = auth.uid());

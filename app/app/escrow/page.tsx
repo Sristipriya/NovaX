@@ -2,8 +2,8 @@
 import { useEffect, useState, useCallback } from 'react';
 import { useApp } from '@/lib/context/app-context';
 import { Topbar } from '@/components/app/Topbar';
-import { Card } from '@/components/ui/Card';
-import { Button } from '@/components/ui/Button';
+import { Card } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
 import { InvoiceStatusBadge, MilestoneStatusBadge } from '@/components/ui/Badge';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { PageLoader } from '@/components/ui/Spinner';

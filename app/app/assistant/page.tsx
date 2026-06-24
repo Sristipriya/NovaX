@@ -2,7 +2,7 @@
 import { useEffect, useState, useRef, useCallback } from 'react';
 import { useApp } from '@/lib/context/app-context';
 import { Topbar } from '@/components/app/Topbar';
-import { Button } from '@/components/ui/Button';
+import { Button } from '@/components/ui/button';
 import { PageLoader } from '@/components/ui/Spinner';
 import { getInvoices, getClients } from '@/lib/services/invoice-service';
 import { sendAssistantMessage, getSuggestedPrompts } from '@/lib/services/ai-service';
@@ -91,10 +91,13 @@ export default function AssistantPage() {
     setMessages(m => [...m, userMsg]);
 
     try {
-      const response = await sendAssistantMessage(currentOrg.id, user.id, text, context, messages);
+      // Import the server action dynamically or just call it if we update the import
+      const { sendAssistantMessageServer } = await import('@/lib/actions/chat');
+      const response = await sendAssistantMessageServer(currentOrg.id, user.id, text, context, messages);
       setMessages(m => [...m, { role: 'assistant', content: response, timestamp: new Date().toISOString() }]);
-    } catch {
-      setMessages(m => [...m, { role: 'assistant', content: 'Sorry, something went wrong. Please try again.', timestamp: new Date().toISOString() }]);
+    } catch (e: any) {
+      console.error(e);
+      setMessages(m => [...m, { role: 'assistant', content: `Sorry, something went wrong. ${e.message}`, timestamp: new Date().toISOString() }]);
     } finally {
       setSending(false);
     }

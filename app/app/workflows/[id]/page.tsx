@@ -3,8 +3,8 @@ import { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { useApp } from '@/lib/context/app-context';
 import { Topbar } from '@/components/app/Topbar';
-import { Card } from '@/components/ui/Card';
-import { Button } from '@/components/ui/Button';
+import { Card } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
 import { InvoiceStatusBadge, MilestoneStatusBadge } from '@/components/ui/Badge';
 import { PageLoader } from '@/components/ui/Spinner';
 import { getInvoice, updateInvoiceStatus, updateMilestoneStatus, createPayment, getPayments } from '@/lib/services/invoice-service';
@@ -33,28 +33,40 @@ export default function InvoiceDetailPage() {
 
   const handleStatusChange = async (status: Invoice['status']) => {
     if (!invoice) return;
-    setActionLoading(status);
-    await updateInvoiceStatus(invoice.id, status);
-    if (status === 'funded') {
-      // TODO: integrate real Soroban escrow contract here
-      const escrow = await stellarEscrowAdapter.createEscrow(invoice.id, invoice.asset, invoice.amount);
-      await stellarEscrowAdapter.fundEscrow(escrow.escrow_address, invoice.amount);
-      const txHash = generateMockStellarTxHash();
-      await createPayment(invoice.id, null, invoice.amount, invoice.asset, txHash);
+    try {
+      setActionLoading(status);
+      await updateInvoiceStatus(invoice.id, status);
+      if (status === 'funded') {
+        // Mocking the Soroban escrow lockup since it's not compiled locally
+        const escrow = await stellarEscrowAdapter.createEscrow(invoice.id, invoice.asset, invoice.amount);
+        await stellarEscrowAdapter.fundEscrow(escrow.escrow_address, invoice.amount);
+        const txHash = generateMockStellarTxHash();
+        await createPayment(invoice.id, null, invoice.amount, invoice.asset, txHash);
+      }
+      await load();
+    } catch (err: any) {
+      console.error(err);
+      alert(`Error updating status: ${err.message || 'Unknown error'}`);
+    } finally {
+      setActionLoading(null);
     }
-    await load();
-    setActionLoading(null);
   };
 
   const handleReleaseMilestone = async (milestoneId: string, amount: number) => {
     if (!invoice) return;
-    setActionLoading(milestoneId);
-    // TODO: integrate real Soroban release_milestone call here
-    await updateMilestoneStatus(milestoneId, 'released');
-    const txHash = generateMockStellarTxHash();
-    await createPayment(invoice.id, milestoneId, amount, invoice.asset, txHash);
-    await load();
-    setActionLoading(null);
+    try {
+      setActionLoading(milestoneId);
+      // Mocking Soroban release call
+      await updateMilestoneStatus(milestoneId, 'released');
+      const txHash = generateMockStellarTxHash();
+      await createPayment(invoice.id, milestoneId, amount, invoice.asset, txHash);
+      await load();
+    } catch (err: any) {
+      console.error(err);
+      alert(`Error releasing milestone: ${err.message || 'Unknown error'}`);
+    } finally {
+      setActionLoading(null);
+    }
   };
 
   const copyId = () => { navigator.clipboard.writeText(generateInvoiceId(id)); setCopied(true); setTimeout(() => setCopied(false), 2000); };
@@ -117,7 +129,7 @@ export default function InvoiceDetailPage() {
               <Button size="sm" variant="secondary" loading={actionLoading === 'paid'} onClick={() => handleStatusChange('paid')}>Mark as paid</Button>
             )}
             {!['disputed','paid'].includes(invoice.status) && (
-              <Button size="sm" variant="danger" loading={actionLoading === 'disputed'} onClick={() => handleStatusChange('disputed')}>Mark disputed</Button>
+              <Button size="sm" variant="destructive" loading={actionLoading === 'disputed'} onClick={() => handleStatusChange('disputed')}>Mark disputed</Button>
             )}
           </div>
         </Card>

@@ -4,9 +4,11 @@ import { useRouter } from 'next/navigation';
 import { useApp } from '@/lib/context/app-context';
 import { ChevronDown, LogOut, Settings, User, Bell } from 'lucide-react';
 import { cn } from '@/lib/utils/cn';
+import { useWallet } from '@/lib/context/wallet-context';
 
 export function Topbar({ title }: { title?: string }) {
   const { currentOrg, currentWorkspace, profile, signOut } = useApp();
+  const { address, balance, connect, disconnect } = useWallet();
   const [menuOpen, setMenuOpen] = useState(false);
   const router = useRouter();
 
@@ -31,8 +33,22 @@ export function Topbar({ title }: { title?: string }) {
         )}
       </div>
 
-      {/* Right: org + user */}
+      {/* Right: org + wallet + user */}
       <div className="flex items-center gap-3">
+        
+        {/* Wallet connection */}
+        {address && (
+          <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-cyan-500/10 border border-cyan-500/20">
+            <span className="text-xs font-medium text-cyan-400">
+              {balance ? `${parseFloat(balance).toFixed(2)} XLM` : '0 XLM'}
+            </span>
+            <div className="w-px h-3 bg-cyan-500/30 mx-1" />
+            <span className="text-xs text-cyan-300/70" title={address}>
+              {address.slice(0, 4)}...{address.slice(-4)}
+            </span>
+          </div>
+        )}
+
         {/* Org name */}
         {currentOrg && (
           <div className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/5 border border-white/8">

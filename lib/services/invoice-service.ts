@@ -20,13 +20,13 @@ export async function getInvoices(orgId: string, filters?: { status?: string; fr
   if (filters?.to) q = q.lte('created_at', filters.to);
   const { data, error } = await q;
   if (error) throw error;
-  return (data??[]).map(r => ({ ...r, client: r.clients, milestones: r.invoice_milestones })) as Invoice[];
+  return ((data as any[])??[]).map((r: any) => ({ ...r, client: r.clients, milestones: r.invoice_milestones })) as Invoice[];
 }
 export async function getInvoice(invoiceId: string): Promise<Invoice|null> {
   const sb = createClient();
   const { data, error } = await sb.from('invoices').select('*, clients(*), invoice_milestones(*)').eq('id', invoiceId).single();
   if (error) return null;
-  return { ...data, client: data.clients, milestones: data.invoice_milestones } as Invoice;
+  return { ...(data as any), client: (data as any).clients, milestones: (data as any).invoice_milestones } as Invoice;
 }
 export async function createInvoice(orgId: string, workspaceId: string, input: CreateInvoiceInput, homeCurrency: string): Promise<Invoice> {
   const sb = createClient();
@@ -35,7 +35,7 @@ export async function createInvoice(orgId: string, workspaceId: string, input: C
   const { data: inv, error } = await sb.from('invoices').insert({ org_id: orgId, workspace_id: workspaceId, client_id: input.client_id, title: input.title, description: input.description??null, asset: input.asset, amount: input.amount, home_currency: homeCurrency, amount_home_currency: amountHome, status: 'draft', due_date: input.due_date??null, payout_split_template_id: input.payout_split_template_id??null }).select().single();
   if (error) throw error;
   if (input.milestones?.length) {
-    const { error: me } = await sb.from('invoice_milestones').insert(input.milestones.map(m => ({ invoice_id: inv.id, label: m.label, percentage: m.percentage??null, amount: m.amount??null, due_date: m.due_date??null, status: 'pending' })));
+    const { error: me } = await sb.from('invoice_milestones').insert(input.milestones.map(m => ({ invoice_id: inv.id, label: m.label, percentage: m.percentage??null, amount: m.amount??null, due_date: m.due_date??null, status: 'pending' })) as any);
     if (me) throw me;
   }
   return inv as Invoice;

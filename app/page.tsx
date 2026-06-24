@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import { PrismaHero } from '@/components/ui/prisma-hero';
+import { Features } from '@/components/ui/features-5';
 import { motion, useScroll, useTransform, useSpring, AnimatePresence } from 'framer-motion';
 import Link from 'next/link';
 import { 
@@ -164,115 +165,7 @@ export default function LandingPage() {
       <div className="h-[1px] w-full bg-gradient-to-r from-transparent via-white/10 to-transparent" />
 
       {/* SECTION 1: ARCHITECTURE BLUEPRINT (THE MODULAR KERNEL) */}
-      <section id="product" className="py-32 px-6 md:px-12 max-w-7xl mx-auto relative">
-        <TechGrid />
-        
-        <VengeanceHeader 
-          label="01 // System Architecture"
-          title="The Programmable Kernel"
-          subtitle="Modular, composable, and settled on-chain"
-        />
-
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 relative items-stretch">
-          
-          {/* Left panel: Code blueprint description */}
-          <motion.div 
-            initial={{ opacity: 0, x: -30 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true, margin: "-100px" }}
-            transition={{ duration: 0.8 }}
-            className="lg:col-span-5 relative rounded-2xl bg-white/[0.02] border border-white/10 p-8 flex flex-col justify-between overflow-hidden shadow-2xl"
-          >
-            <CyberBorder />
-            <CornerPlus />
-            
-            <div>
-              <div className="font-mono text-xs text-cyan-400 mb-6 flex items-center gap-2">
-                <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse" />
-                KERNEL_SPECS_V1
-              </div>
-              <h3 className="text-2xl font-light uppercase tracking-wider mb-6 text-white leading-snug">
-                An Operating System, <span className="text-white/40">Not a Feature.</span>
-              </h3>
-              <p className="text-sm font-mono tracking-wide leading-relaxed text-white/50 mb-6 uppercase">
-                NovaX replaces fragmented software with a unified financial protocol. Install or swap core transaction modules directly on Stellar's testnet.
-              </p>
-            </div>
-
-            <div className="border-t border-white/5 pt-6 mt-8 font-mono text-[10px] text-white/30 space-y-2 uppercase">
-              <div className="flex justify-between">
-                <span>MODULE_COMPATIBILITY</span>
-                <span className="text-cyan-400">SOROBAN VM // WASM</span>
-              </div>
-              <div className="flex justify-between">
-                <span>SETTLEMENT_RAILS</span>
-                <span className="text-violet-400">STELLAR CORE // L1</span>
-              </div>
-              <div className="flex justify-between">
-                <span>TRANSACTION_GAS</span>
-                <span className="text-teal-400">&lt; 0.00001 XLM</span>
-              </div>
-            </div>
-          </motion.div>
-
-          {/* Right panel: Blueprint Grid Cards */}
-          <div className="lg:col-span-7 grid grid-cols-1 md:grid-cols-2 gap-6">
-            
-            {[
-              {
-                icon: <ShieldCheck className="w-6 h-6 text-cyan-400" />,
-                title: "Escrow Vaults",
-                desc: "Secure funds inside automated smart contracts. Payouts release when milestone criteria are locked.",
-                code: "SRB_VAULT_MOD"
-              },
-              {
-                icon: <Zap className="w-6 h-6 text-violet-400" />,
-                title: "Instant Clearing",
-                desc: "Bypass intermediary clearing systems. Payments are finalized globally in 3 to 5 seconds.",
-                code: "STLR_SETTLE_MOD"
-              },
-              {
-                icon: <GitBranch className="w-6 h-6 text-teal-400" />,
-                title: "Payout Splits",
-                desc: "Branch disbursements dynamically. Route margins to affiliates and developers in a single transaction block.",
-                code: "ASSET_ROUTER_MOD"
-              },
-              {
-                icon: <Globe className="w-6 h-6 text-white" />,
-                title: "Smart Compliance",
-                desc: "Block illegal transactions and enforce jurisdictional rules autonomously before routing funds.",
-                code: "KYB_ORACLE_MOD"
-              }
-            ].map((card, idx) => (
-              <motion.div
-                key={card.title}
-                initial={{ opacity: 0, y: 30 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.6, delay: idx * 0.15 }}
-                className="relative rounded-2xl bg-white/[0.01] hover:bg-white/[0.03] border border-white/5 hover:border-white/10 p-6 flex flex-col justify-between transition-all duration-300 group hover:-translate-y-1 shadow-lg"
-              >
-                <CornerPlus />
-                <div>
-                  <div className="flex justify-between items-start mb-6">
-                    <div className="p-3 bg-white/[0.03] border border-white/10 rounded-xl">
-                      {card.icon}
-                    </div>
-                    <span className="font-mono text-[10px] text-white/30 tracking-widest">{card.code}</span>
-                  </div>
-                  <h4 className="text-lg font-light uppercase tracking-widest text-white mb-2">{card.title}</h4>
-                  <p className="text-xs text-white/50 leading-relaxed font-mono uppercase tracking-wide">{card.desc}</p>
-                </div>
-                <div className="mt-6 border-t border-white/5 pt-4 flex items-center justify-between">
-                  <span className="text-[9px] font-mono text-cyan-400/70 tracking-widest uppercase">STATUS: ACTIVE</span>
-                  <ChevronRight className="w-4 h-4 text-white/20 group-hover:text-cyan-400 transition-colors group-hover:translate-x-1 duration-200" />
-                </div>
-              </motion.div>
-            ))}
-
-          </div>
-        </div>
-      </section>
+      <Features />
 
       {/* Divider */}
       <div className="h-[1px] w-full bg-gradient-to-r from-transparent via-white/10 to-transparent" />

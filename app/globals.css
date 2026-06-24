@@ -14,8 +14,7 @@
 html { scroll-behavior: smooth; }
 
 body {
-  background-color: #020817;
-  color: white;
+  @apply bg-background text-foreground;
 }
 
 /* Scrollbar */

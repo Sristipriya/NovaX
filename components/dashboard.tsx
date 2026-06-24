@@ -1,221 +1,293 @@
 "use client"
 import * as React from "react"
-import { DollarSign, GitBranch, ShieldCheck, TrendingUp, Activity, ArrowUpRight } from "lucide-react"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from "recharts"
-import { motion } from "framer-motion"
-import type { AnalyticsSummary } from "@/lib/types/domain"
+import { ArrowUpRight, ArrowDownRight, MoreHorizontal, Link as LinkIcon, CheckCircle2, Clock, CheckCircle, Landmark } from "lucide-react"
+import { 
+  LineChart, Line, 
+  BarChart, Bar, 
+  PieChart, Pie, Cell,
+  XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer 
+} from "recharts"
+import { useTheme } from "next-themes"
 
-export function Dashboard({ summary }: { summary: AnalyticsSummary | null }) {
-  // If no summary is passed yet, use zeroed fallbacks so the UI doesn't break
-  const safeSummary = summary || {
-    total_invoiced_30d: 0,
-    total_paid_30d: 0,
-    outstanding_count: 0,
-    upcoming_milestones_count: 0,
-    revenue_over_time: [
-      { date: "2024-01-01", amount: 0 },
-      { date: "2024-01-02", amount: 0 }
-    ],
-    revenue_by_asset: []
-  };
+// Dummy Data
+const treasuryData = [
+  { name: "Apr 20", usdc: 2400, xlm: 400 },
+  { name: "Apr 21", usdc: 3800, xlm: 550 },
+  { name: "Apr 22", usdc: 3200, xlm: 480 },
+  { name: "Apr 23", usdc: 5900, xlm: 800 },
+  { name: "Apr 24", usdc: 6800, xlm: 950 },
+  { name: "Apr 25", usdc: 8450, xlm: 1240 },
+]
 
-  const hasData = safeSummary.revenue_over_time && safeSummary.revenue_over_time.length > 0;
-  const chartData = hasData ? safeSummary.revenue_over_time : [
-    { date: "1st", amount: 120 },
-    { date: "5th", amount: 800 },
-    { date: "10th", amount: 450 },
-    { date: "15th", amount: 1200 },
-    { date: "20th", amount: 900 },
-    { date: "25th", amount: 2400 },
-    { date: "30th", amount: 3200 },
-  ]; // fallback dummy data for visual wow factor if empty
+const expenseData = [
+  { name: "Infrastructure", value: 4200 },
+  { name: "Payroll", value: 8900 },
+  { name: "Marketing", value: 2100 },
+]
 
-  // Determine main asset
-  const primaryAsset = safeSummary.revenue_by_asset && safeSummary.revenue_by_asset.length > 0 
-    ? safeSummary.revenue_by_asset[0].asset 
-    : 'USDC';
+const paymentStatusData = [
+  { name: "Completed", value: 42, color: "#3b82f6" },
+  { name: "Pending", value: 5, color: "#93c5fd" },
+  { name: "Failed", value: 2, color: "#e2e8f0" },
+]
 
+const recentActivity = [
+  { id: 1, text: "Payment link created — Vertex DAO", time: "2d ago", icon: LinkIcon, color: "text-muted-foreground" },
+  { id: 2, text: "Payment received — 340.00 USDC from Atlas Labs", time: "5d ago", icon: ArrowDownRight, color: "text-blue-500" },
+  { id: 3, text: "Payment received — 245.00 USDC from Northwind", time: "Apr 25", icon: ArrowDownRight, color: "text-blue-500" },
+  { id: 4, text: "Payment received — 980.00 USDC from Stacked Labs", time: "Apr 24", icon: ArrowDownRight, color: "text-blue-500" },
+  { id: 5, text: "Payment received — 75.50 USDC from Acme Vendor", time: "Apr 23", icon: ArrowDownRight, color: "text-blue-500" },
+]
+
+export function Dashboard() {
+  const { theme } = useTheme()
+  const isDark = theme === "dark"
+  
+  // Clean, subtle styling to match the screenshot
+  const cardClass = "bg-card border border-border dark:border-white/10 rounded-2xl p-6 shadow-sm"
+  const textMuted = "text-sm text-muted-foreground"
+  const textValue = "text-2xl font-semibold mt-2 tracking-tight text-foreground"
+  
   return (
-    <div className="space-y-8 max-w-7xl mx-auto w-full">
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <motion.div 
-          initial={{ opacity: 0, x: -20 }}
-          animate={{ opacity: 1, x: 0 }}
-          className="space-y-1"
-        >
-          <h2 className="text-4xl font-bold tracking-tight bg-gradient-to-r from-foreground to-foreground/50 bg-clip-text text-transparent">
-            Command Center
-          </h2>
-          <p className="text-muted-foreground text-sm tracking-wide uppercase font-medium">Real-time Financial Telemetry</p>
-        </motion.div>
+    <div className="p-8 max-w-[1600px] mx-auto space-y-6">
+      
+      {/* Header */}
+      <div className="mb-8">
+        <h1 className="text-2xl font-bold tracking-tight text-foreground">Hello, NovaX Admin</h1>
+        <p className="text-sm text-muted-foreground mt-1">NovaX Dashboard Demo</p>
+      </div>
+
+      {/* Top Metrics Row */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
+        <div className={cardClass}>
+          <div className="flex items-center gap-2 text-muted-foreground mb-2">
+            <div className="p-1.5 rounded-md bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400">
+              <Landmark className="h-4 w-4" />
+            </div>
+            <p className="text-sm font-medium">Total Treasury</p>
+          </div>
+          <p className={textValue}>$8,450.00</p>
+          <p className="text-xs text-muted-foreground mt-2 flex items-center gap-1">
+            <span className="font-mono bg-accent px-1 rounded">⬡</span> 1,240.50 XLM Vault balance
+          </p>
+        </div>
+
+        <div className={cardClass}>
+          <div className="flex items-center gap-2 text-muted-foreground mb-2">
+            <div className="p-1.5 rounded-md bg-green-100 dark:bg-green-900/30 text-green-600 dark:text-green-400">
+              <ArrowDownRight className="h-4 w-4" />
+            </div>
+            <p className="text-sm font-medium">Total Received</p>
+          </div>
+          <p className={textValue}>15,890.44 XLM</p>
+          <p className="text-xs text-muted-foreground mt-2">All-time from payment links</p>
+        </div>
+
+        <div className={cardClass}>
+          <div className="flex items-center gap-2 text-muted-foreground mb-2">
+            <div className="p-1.5 rounded-md bg-purple-100 dark:bg-purple-900/30 text-purple-600 dark:text-purple-400">
+              <LinkIcon className="h-4 w-4" />
+            </div>
+            <p className="text-sm font-medium">Payment Links</p>
+          </div>
+          <p className={textValue}>14</p>
+          <p className="text-xs text-muted-foreground mt-2">Active links</p>
+        </div>
+
+        <div className={cardClass}>
+          <div className="flex items-center gap-2 text-muted-foreground mb-2">
+            <div className="p-1.5 rounded-md bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400">
+              <CheckCircle2 className="h-4 w-4" />
+            </div>
+            <p className="text-sm font-medium">Completed</p>
+          </div>
+          <p className={textValue}>42</p>
+          <p className="text-xs text-muted-foreground mt-2">Successful payments</p>
+        </div>
+
+        <div className={cardClass}>
+          <div className="flex items-center gap-2 text-muted-foreground mb-2">
+            <div className="p-1.5 rounded-md bg-orange-100 dark:bg-orange-900/30 text-orange-600 dark:text-orange-400">
+              <Clock className="h-4 w-4" />
+            </div>
+            <p className="text-sm font-medium">Pending</p>
+          </div>
+          <p className={textValue}>5</p>
+          <p className="text-xs text-muted-foreground mt-2">Awaiting payment</p>
+        </div>
+      </div>
+
+      {/* Middle Row */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         
-        <motion.div 
-          initial={{ opacity: 0, x: 20 }}
-          animate={{ opacity: 1, x: 0 }}
-          className="flex items-center space-x-3 glass-card px-4 py-2 rounded-full border border-border"
-        >
-          <span className="relative flex h-3 w-3">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-            <span className="relative inline-flex rounded-full h-3 w-3 bg-emerald-500"></span>
-          </span>
-          <span className="text-sm font-medium text-muted-foreground">Network Sync Active</span>
-        </motion.div>
-      </div>
+        {/* Treasury Overview Chart */}
+        <div className={`${cardClass} lg:col-span-1 flex flex-col`}>
+          <div className="flex items-center justify-between mb-6">
+            <div>
+              <h3 className="font-semibold text-foreground">Treasury Overview</h3>
+              <p className="text-xs text-muted-foreground mt-1">Cumulative received over time</p>
+            </div>
+            <ArrowUpRight className="h-4 w-4 text-muted-foreground" />
+          </div>
+          
+          <div className="h-[200px] w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              <LineChart data={treasuryData}>
+                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={isDark ? "#333" : "#f0f0f0"} />
+                <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fontSize: 10, fill: isDark ? "#888" : "#a1a1aa" }} dy={10} />
+                <Tooltip 
+                  contentStyle={{ backgroundColor: isDark ? '#111' : '#fff', borderRadius: '8px', border: isDark ? '1px solid #333' : '1px solid #e2e8f0' }}
+                  itemStyle={{ color: isDark ? '#fff' : '#000' }}
+                />
+                <Line type="monotone" dataKey="usdc" stroke="#3b82f6" strokeWidth={3} dot={false} />
+              </LineChart>
+            </ResponsiveContainer>
+          </div>
 
-      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}>
-          <Card className="glass-card border-border relative overflow-hidden group">
-            <div className="absolute inset-0 bg-gradient-to-br from-primary/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 relative z-10">
-              <CardTitle className="text-sm font-medium text-muted-foreground uppercase tracking-wider">Total Invoiced (30d)</CardTitle>
-              <DollarSign className="h-5 w-5 text-primary" />
-            </CardHeader>
-            <CardContent className="relative z-10">
-              <div className="text-3xl font-bold text-foreground tracking-tight">
-                {safeSummary.total_invoiced_30d.toLocaleString()} <span className="text-lg text-muted-foreground">{primaryAsset}</span>
-              </div>
-              <p className="text-xs text-emerald-600 dark:text-emerald-400 mt-2 flex items-center">
-                <ArrowUpRight className="h-3 w-3 mr-1" /> Live from blockchain
+          <div className="grid grid-cols-2 gap-4 mt-6 pt-4 border-t border-border dark:border-white/10">
+            <div>
+              <p className="text-xs font-medium text-muted-foreground flex items-center gap-1">
+                <span className="w-2 h-2 rounded-full bg-blue-500"></span> USDC
               </p>
-            </CardContent>
-          </Card>
-        </motion.div>
+              <p className="text-lg font-semibold text-foreground mt-1">$8,450.00</p>
+            </div>
+            <div>
+              <p className="text-xs font-medium text-muted-foreground flex items-center gap-1">
+                <span className="w-2 h-2 rounded-full bg-slate-300"></span> XLM
+              </p>
+              <p className="text-lg font-semibold text-foreground mt-1">1,240.50</p>
+            </div>
+          </div>
+        </div>
 
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}>
-          <Card className="glass-card border-border relative overflow-hidden group">
-            <div className="absolute inset-0 bg-gradient-to-br from-emerald-500/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 relative z-10">
-              <CardTitle className="text-sm font-medium text-muted-foreground uppercase tracking-wider">Total Paid (30d)</CardTitle>
-              <TrendingUp className="h-5 w-5 text-emerald-600 dark:text-emerald-500" />
-            </CardHeader>
-            <CardContent className="relative z-10">
-              <div className="text-3xl font-bold text-foreground tracking-tight">
-                {safeSummary.total_paid_30d.toLocaleString()} <span className="text-lg text-muted-foreground">{primaryAsset}</span>
+        {/* Operations Overview */}
+        <div className={`${cardClass} flex flex-col justify-between`}>
+          <div>
+            <h3 className="font-semibold text-foreground mb-6">Operations Overview</h3>
+            <div className="space-y-4">
+              <div className="flex items-center justify-between text-sm">
+                <span className="text-foreground">Client Onboarding</span>
+                <span className="text-muted-foreground font-medium">7 in progress</span>
               </div>
-              <p className="text-xs text-muted-foreground mt-2">Captured revenue</p>
-            </CardContent>
-          </Card>
-        </motion.div>
+              <div className="flex items-center justify-between text-sm">
+                <span className="text-foreground">Contributor Onboarding</span>
+                <span className="text-muted-foreground font-medium">5 in progress</span>
+              </div>
+              <div className="flex items-center justify-between text-sm">
+                <span className="text-foreground">Agency Onboarding</span>
+                <span className="text-muted-foreground font-medium">3 in progress</span>
+              </div>
+              <div className="flex items-center justify-between text-sm">
+                <span className="text-foreground">Workflows</span>
+                <span className="text-muted-foreground font-medium">5 active</span>
+              </div>
+            </div>
+          </div>
 
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }}>
-          <Card className="glass-card border-border relative overflow-hidden group">
-            <div className="absolute inset-0 bg-gradient-to-br from-orange-500/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 relative z-10">
-              <CardTitle className="text-sm font-medium text-muted-foreground uppercase tracking-wider">Outstanding Escrows</CardTitle>
-              <ShieldCheck className="h-5 w-5 text-orange-600 dark:text-orange-500" />
-            </CardHeader>
-            <CardContent className="relative z-10">
-              <div className="text-3xl font-bold text-foreground tracking-tight">
-                {safeSummary.outstanding_count}
-              </div>
-              <p className="text-xs text-muted-foreground mt-2">Awaiting release</p>
-            </CardContent>
-          </Card>
-        </motion.div>
+          <div className="mt-8 p-3 rounded-xl bg-red-50 dark:bg-red-900/20 border border-red-100 dark:border-red-900/50">
+            <p className="text-sm font-semibold text-red-600 dark:text-red-400">Tasks Overdue</p>
+            <p className="text-xs text-red-500/80 mt-0.5">5 action needed</p>
+          </div>
+        </div>
 
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4 }}>
-          <Card className="glass-card border-border relative overflow-hidden group">
-            <div className="absolute inset-0 bg-gradient-to-br from-indigo-500/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 relative z-10">
-              <CardTitle className="text-sm font-medium text-muted-foreground uppercase tracking-wider">Upcoming Milestones</CardTitle>
-              <GitBranch className="h-5 w-5 text-indigo-600 dark:text-indigo-500" />
-            </CardHeader>
-            <CardContent className="relative z-10">
-              <div className="text-3xl font-bold text-foreground tracking-tight">
-                {safeSummary.upcoming_milestones_count}
+        {/* Recent Activity */}
+        <div className={cardClass}>
+          <h3 className="font-semibold text-foreground mb-6">Recent Activity</h3>
+          <div className="space-y-6">
+            {recentActivity.map((item) => (
+              <div key={item.id} className="flex gap-4">
+                <div className={`mt-0.5 ${item.color} bg-accent dark:bg-white/5 p-1.5 rounded-full h-fit`}>
+                  <item.icon className="h-3.5 w-3.5" />
+                </div>
+                <div>
+                  <p className="text-sm font-medium text-foreground leading-tight">{item.text}</p>
+                  <p className="text-xs text-muted-foreground mt-1">{item.time}</p>
+                </div>
               </div>
-              <p className="text-xs text-muted-foreground mt-2">Due in next 7 days</p>
-            </CardContent>
-          </Card>
-        </motion.div>
+            ))}
+          </div>
+        </div>
       </div>
 
-      <motion.div 
-        initial={{ opacity: 0, y: 20 }} 
-        animate={{ opacity: 1, y: 0 }} 
-        transition={{ delay: 0.5 }}
-        className="grid gap-6 md:grid-cols-7"
-      >
-        <Card className="md:col-span-5 glass-card border-border overflow-hidden relative">
-          <div className="absolute inset-0 bg-gradient-to-b from-foreground/[0.01] to-transparent pointer-events-none" />
-          <CardHeader className="border-b border-border pb-6">
-            <CardTitle className="text-lg font-medium text-foreground flex items-center">
-              <Activity className="w-5 h-5 mr-2 text-primary" />
-              Revenue Velocity
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="pt-6">
-            <div className="h-[350px] w-full">
-              <ResponsiveContainer width="100%" height="100%">
-                <AreaChart data={chartData} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
-                  <defs>
-                    <linearGradient id="colorAmount" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="hsl(var(--primary))" stopOpacity={0.3}/>
-                      <stop offset="95%" stopColor="hsl(var(--primary))" stopOpacity={0}/>
-                    </linearGradient>
-                  </defs>
-                  <CartesianGrid strokeDasharray="3 3" stroke="currentColor" className="text-border/20" vertical={false} />
-                  <XAxis 
-                    dataKey="date" 
-                    stroke="currentColor" 
-                    className="text-muted-foreground/55"
-                    fontSize={12} 
-                    tickLine={false} 
-                    axisLine={false}
-                    tickFormatter={(value) => value.slice(5, 10)} // simple MM-DD formatter
-                  />
-                  <YAxis 
-                    stroke="currentColor" 
-                    className="text-muted-foreground/55"
-                    fontSize={12} 
-                    tickLine={false} 
-                    axisLine={false} 
-                    tickFormatter={(value) => `$${value}`} 
-                  />
+      {/* Bottom Row */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        
+        {/* Payments Breakdown */}
+        <div className={cardClass}>
+          <div className="flex items-center justify-between mb-4">
+            <div>
+              <h3 className="font-semibold text-foreground">Payments</h3>
+              <p className="text-xs text-muted-foreground mt-1">Status breakdown</p>
+            </div>
+            <button className="text-xs font-medium text-blue-500 hover:text-blue-600 flex items-center gap-1">
+              View all <ArrowUpRight className="h-3 w-3" />
+            </button>
+          </div>
+          
+          <div className="flex items-center justify-center h-[180px]">
+             <ResponsiveContainer width="100%" height="100%">
+                <PieChart>
+                  <Pie
+                    data={paymentStatusData}
+                    cx="50%"
+                    cy="50%"
+                    innerRadius={50}
+                    outerRadius={70}
+                    paddingAngle={2}
+                    dataKey="value"
+                    stroke="none"
+                  >
+                    {paymentStatusData.map((entry, index) => (
+                      <Cell key={`cell-${index}`} fill={entry.color} />
+                    ))}
+                  </Pie>
                   <Tooltip 
-                    contentStyle={{ 
-                      backgroundColor: 'var(--card)', 
-                      border: '1px solid var(--border)', 
-                      borderRadius: '8px',
-                      color: 'var(--foreground)'
-                    }}
-                    itemStyle={{ color: 'var(--foreground)' }}
+                    contentStyle={{ backgroundColor: isDark ? '#111' : '#fff', borderRadius: '8px', border: isDark ? '1px solid #333' : '1px solid #e2e8f0' }}
                   />
-                  <Area 
-                    type="monotone" 
-                    dataKey="amount" 
-                    stroke="hsl(var(--primary))" 
-                    strokeWidth={2}
-                    fillOpacity={1} 
-                    fill="url(#colorAmount)" 
-                  />
-                </AreaChart>
-              </ResponsiveContainer>
-            </div>
-          </CardContent>
-        </Card>
+                </PieChart>
+             </ResponsiveContainer>
+          </div>
+        </div>
 
-        <Card className="md:col-span-2 glass-card border-border">
-          <CardHeader className="border-b border-border">
-            <CardTitle className="text-lg font-medium text-foreground">Recent Activity</CardTitle>
-          </CardHeader>
-          <CardContent className="pt-6">
-            <div className="space-y-6">
-              {[1, 2, 3, 4].map((i) => (
-                <div key={i} className="flex items-start space-x-4">
-                  <div className="w-2 h-2 mt-2 rounded-full bg-primary/50 shadow-[0_0_10px_rgba(var(--primary),0.5)]" />
-                  <div className="space-y-1">
-                    <p className="text-sm font-medium text-foreground leading-none">Escrow Funded</p>
-                    <p className="text-xs text-muted-foreground">Smart contract locked 5,000 USDC for Client A.</p>
-                    <p className="text-[10px] text-muted-foreground/60 uppercase tracking-wider pt-1">{i} hour{i>1?'s':''} ago</p>
-                  </div>
-                </div>
-              ))}
+        {/* Top Expenses */}
+        <div className={cardClass}>
+          <h3 className="font-semibold text-foreground mb-6">Top Expenses</h3>
+          <div className="h-[180px] w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={expenseData} layout="vertical" margin={{ top: 0, right: 0, left: 0, bottom: 0 }}>
+                <CartesianGrid strokeDasharray="3 3" horizontal={true} vertical={false} stroke={isDark ? "#333" : "#f0f0f0"} />
+                <XAxis type="number" hide />
+                <YAxis dataKey="name" type="category" axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: isDark ? "#888" : "#a1a1aa" }} width={80} />
+                <Tooltip 
+                  cursor={{fill: 'transparent'}}
+                  contentStyle={{ backgroundColor: isDark ? '#111' : '#fff', borderRadius: '8px', border: isDark ? '1px solid #333' : '1px solid #e2e8f0' }}
+                />
+                <Bar dataKey="value" fill="#3b82f6" radius={[0, 4, 4, 0]} barSize={12} />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+
+        {/* Compliance News */}
+        <div className={cardClass}>
+          <h3 className="font-semibold text-foreground mb-6">Compliance News</h3>
+          
+          <div className="space-y-5">
+            <div>
+              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400">High Impact</span>
+              <p className="text-sm font-medium text-foreground mt-2">EU MiCA reporting deadline moved up</p>
+              <p className="text-xs text-muted-foreground mt-1">Action required for active Euro workflows.</p>
             </div>
-          </CardContent>
-        </Card>
-      </motion.div>
+            
+            <div className="pt-5 border-t border-border dark:border-white/10">
+              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-orange-100 dark:bg-orange-900/30 text-orange-600 dark:text-orange-400">Medium Impact</span>
+              <p className="text-sm font-medium text-foreground mt-2">US Travel Rule compliance update</p>
+              <p className="text-xs text-muted-foreground mt-1">New thresholds applied for outgoing USD transfers.</p>
+            </div>
+          </div>
+        </div>
+
+      </div>
     </div>
   )
 }
